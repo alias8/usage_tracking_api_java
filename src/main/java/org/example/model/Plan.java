@@ -3,6 +3,7 @@ package org.example.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -16,6 +17,8 @@ public class Plan {
 
     private String planName;
     private int apiCallsLimitPerHour;
+    private BigDecimal monthlyPrice;
+    private BigDecimal yearlyPrice;
 
     public UUID getPlanId() {
         return planId;
@@ -39,5 +42,21 @@ public class Plan {
 
     public void setApiCallsLimitPerHour(int apiCallsLimitPerHour) {
         this.apiCallsLimitPerHour = apiCallsLimitPerHour;
+    }
+
+    public BigDecimal getMonthlyPrice() {
+        return monthlyPrice;
+    }
+
+    public void setMonthlyPrice(BigDecimal monthlyPrice) {
+        this.monthlyPrice = monthlyPrice;
+    }
+
+    public BigDecimal getYearlyPrice() {
+        return yearlyPrice;
+    }
+
+    public void setYearlyPrice(BigDecimal yearlyPrice) {
+        this.yearlyPrice = yearlyPrice;
     }
 }

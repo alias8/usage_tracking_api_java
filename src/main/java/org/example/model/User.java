@@ -3,6 +3,7 @@ package org.example.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
+import java.util.Date;
 import java.util.UUID;
 
 @Entity
@@ -18,7 +19,12 @@ public class User {
     @ManyToOne
     @JoinColumn(name = "plan_id")
     private Plan plan;
+
     private int currentApiCalls;
+
+    private BillingCycle billingCycle;
+    private Date planStartDate;
+    private Date planExpiryDate;
 
     // Constructors
     public User() {
@@ -34,5 +40,41 @@ public class User {
 
     public int getCurrentApiCalls() {
         return currentApiCalls;
+    }
+
+    public void setUserId(UUID userId) {
+        this.userId = userId;
+    }
+
+    public void setPlan(Plan plan) {
+        this.plan = plan;
+    }
+
+    public void setCurrentApiCalls(int currentApiCalls) {
+        this.currentApiCalls = currentApiCalls;
+    }
+
+    public BillingCycle getBillingCycle() {
+        return billingCycle;
+    }
+
+    public void setBillingCycle(BillingCycle billingCycle) {
+        this.billingCycle = billingCycle;
+    }
+
+    public Date getPlanStartDate() {
+        return planStartDate;
+    }
+
+    public void setPlanStartDate(Date planStartDate) {
+        this.planStartDate = planStartDate;
+    }
+
+    public Date getPlanExpiryDate() {
+        return planExpiryDate;
+    }
+
+    public void setPlanExpiryDate(Date planExpiryDate) {
+        this.planExpiryDate = planExpiryDate;
     }
 }
