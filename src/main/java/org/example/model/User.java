@@ -36,20 +36,20 @@ public class User {
         return userId;
     }
 
-    public Plan getPlan() {
-        return plan;
-    }
-
-    public int getCurrentApiCalls() {
-        return currentApiCalls;
-    }
-
     public void setUserId(UUID userId) {
         this.userId = userId;
     }
 
+    public Plan getPlan() {
+        return plan;
+    }
+
     public void setPlan(Plan plan) {
         this.plan = plan;
+    }
+
+    public int getCurrentApiCalls() {
+        return currentApiCalls;
     }
 
     public void setCurrentApiCalls(int currentApiCalls) {

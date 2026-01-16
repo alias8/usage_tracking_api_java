@@ -2,25 +2,24 @@ package org.example.controller;
 
 import org.example.model.User;
 import org.example.repository.UserRepository;
+import org.example.service.FixedWindowRateLimiter;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
 @RestController
 public class CheckUsageController {
 
-    private static final Duration RATE_LIMIT_WINDOW = Duration.ofHours(1);
-
     private final UserRepository userRepository;
+    private final FixedWindowRateLimiter fixedWindowRateLimiter;
 
-    public CheckUsageController(UserRepository userRepository) {
+    public CheckUsageController(UserRepository userRepository, FixedWindowRateLimiter fixedWindowRateLimiter) {
         this.userRepository = userRepository;
+        this.fixedWindowRateLimiter = fixedWindowRateLimiter;
     }
 
     // When this endpoint is called, the user id is looked up in the database and we see if the user can do 1 more API call.
@@ -33,7 +32,7 @@ public class CheckUsageController {
         }
 
         User user = userOptional.get();
-        resetWindowIfExpired(user);
+        fixedWindowRateLimiter.resetWindowIfExpired(user);
         return user.getCurrentApiCalls() < user.getPlan().getApiCallsLimitPerHour();
     }
 
@@ -46,7 +45,7 @@ public class CheckUsageController {
         }
 
         User user = userOptional.get();
-        resetWindowIfExpired(user);
+        fixedWindowRateLimiter.resetWindowIfExpired(user);
 
         if (user.getCurrentApiCalls() >= user.getPlan().getApiCallsLimitPerHour()) {
             return false;
@@ -57,14 +56,5 @@ public class CheckUsageController {
         return true;
     }
 
-    private void resetWindowIfExpired(User user) {
-        Instant now = Instant.now();
-        Instant windowStart = user.getRateLimitWindowStart();
 
-        if (windowStart == null || Duration.between(windowStart, now).compareTo(RATE_LIMIT_WINDOW) >= 0) {
-            user.setRateLimitWindowStart(now);
-            user.setCurrentApiCalls(0);
-            userRepository.save(user);
-        }
-    }
 }
