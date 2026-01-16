@@ -6,6 +6,7 @@ import org.example.repository.UserRepository;
 import org.example.strategy.FixedWindowStrategy;
 import org.example.strategy.RateLimitStrategy;
 import org.example.strategy.SlidingWindowLogStrategy;
+import org.example.strategy.TokenBucketStrategy;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,9 +15,11 @@ public class RateLimiterService {
     private final RateLimitStrategy strategy;
 
     public RateLimiterService(UserRepository userRepository, ApiCallLogRepository apiCallLogRepository) {
-        // Hardcoded to use sliding window log strategy
-        // To switch back to fixed window: new FixedWindowStrategy(userRepository)
-        this.strategy = new SlidingWindowLogStrategy(apiCallLogRepository);
+        // Default: Token bucket strategy (allows bursts, most popular approach)
+        // Alternatives:
+        //   new SlidingWindowLogStrategy(apiCallLogRepository) - precise, no bursts
+        //   new FixedWindowStrategy(userRepository) - simple, less accurate
+        this.strategy = new TokenBucketStrategy(userRepository);
     }
 
     public boolean isAllowed(User user) {

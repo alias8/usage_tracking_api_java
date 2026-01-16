@@ -24,6 +24,10 @@ public class User {
     private int currentApiCalls;
     private Instant rateLimitWindowStart;
 
+    // Token bucket fields
+    private Double availableTokens;
+    private Instant lastTokenRefillTime;
+
     private BillingCycle billingCycle;
     private Date planStartDate;
     private Date planExpiryDate;
@@ -86,5 +90,21 @@ public class User {
 
     public void setPlanExpiryDate(Date planExpiryDate) {
         this.planExpiryDate = planExpiryDate;
+    }
+
+    public Double getAvailableTokens() {
+        return availableTokens;
+    }
+
+    public void setAvailableTokens(Double availableTokens) {
+        this.availableTokens = availableTokens;
+    }
+
+    public Instant getLastTokenRefillTime() {
+        return lastTokenRefillTime;
+    }
+
+    public void setLastTokenRefillTime(Instant lastTokenRefillTime) {
+        this.lastTokenRefillTime = lastTokenRefillTime;
     }
 }
