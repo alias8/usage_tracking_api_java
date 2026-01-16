@@ -2,7 +2,6 @@ package org.example.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
-import org.example.dto.Plan;
 
 import java.util.UUID;
 
@@ -16,7 +15,8 @@ public class User {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private UUID userId;
 
-    @Embedded
+    @ManyToOne
+    @JoinColumn(name = "plan_id")
     private Plan plan;
     private int currentApiCalls;
 
