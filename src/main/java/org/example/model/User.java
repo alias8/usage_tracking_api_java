@@ -3,6 +3,7 @@ package org.example.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
+import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
 
@@ -21,6 +22,7 @@ public class User {
     private Plan plan;
 
     private int currentApiCalls;
+    private Instant rateLimitWindowStart;
 
     private BillingCycle billingCycle;
     private Date planStartDate;
@@ -52,6 +54,14 @@ public class User {
 
     public void setCurrentApiCalls(int currentApiCalls) {
         this.currentApiCalls = currentApiCalls;
+    }
+
+    public Instant getRateLimitWindowStart() {
+        return rateLimitWindowStart;
+    }
+
+    public void setRateLimitWindowStart(Instant rateLimitWindowStart) {
+        this.rateLimitWindowStart = rateLimitWindowStart;
     }
 
     public BillingCycle getBillingCycle() {
