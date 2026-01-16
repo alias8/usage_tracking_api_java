@@ -37,3 +37,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### H2 Database ###
+/data/
+
+design_doc.md
