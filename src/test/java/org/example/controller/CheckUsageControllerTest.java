@@ -3,7 +3,7 @@ package org.example.controller;
 import org.example.model.Plan;
 import org.example.model.User;
 import org.example.repository.UserRepository;
-import org.example.service.FixedWindowRateLimiter;
+import org.example.service.RateLimiterService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,13 +24,13 @@ class CheckUsageControllerTest {
     private UserRepository userRepository;
 
     @Mock
-    private FixedWindowRateLimiter fixedWindowRateLimiter;
+    private RateLimiterService rateLimiterService;
 
     private CheckUsageController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new CheckUsageController(userRepository, fixedWindowRateLimiter);
+        controller = new CheckUsageController(userRepository, rateLimiterService);
     }
 
     @Test
@@ -42,55 +42,33 @@ class CheckUsageControllerTest {
 
         assertFalse(result);
         verify(userRepository).findByUserId(userId);
-        verifyNoInteractions(fixedWindowRateLimiter);
+        verifyNoInteractions(rateLimiterService);
     }
 
     @Test
-    void canRequestApi_userUnderLimit_returnsTrue() {
+    void canRequestApi_userAllowed_returnsTrue() {
         UUID userId = UUID.randomUUID();
         User user = createUserWithApiCalls(5, 100);
         when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
+        when(rateLimiterService.isAllowed(user)).thenReturn(true);
 
         boolean result = controller.canRequestApi(userId);
 
         assertTrue(result);
-        verify(fixedWindowRateLimiter).resetWindowIfExpired(user);
+        verify(rateLimiterService).isAllowed(user);
     }
 
     @Test
-    void canRequestApi_userAtLimit_returnsFalse() {
+    void canRequestApi_userNotAllowed_returnsFalse() {
         UUID userId = UUID.randomUUID();
         User user = createUserWithApiCalls(100, 100);
         when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
+        when(rateLimiterService.isAllowed(user)).thenReturn(false);
 
         boolean result = controller.canRequestApi(userId);
 
         assertFalse(result);
-        verify(fixedWindowRateLimiter).resetWindowIfExpired(user);
-    }
-
-    @Test
-    void canRequestApi_userOverLimit_returnsFalse() {
-        UUID userId = UUID.randomUUID();
-        User user = createUserWithApiCalls(150, 100);
-        when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
-
-        boolean result = controller.canRequestApi(userId);
-
-        assertFalse(result);
-        verify(fixedWindowRateLimiter).resetWindowIfExpired(user);
-    }
-
-    @Test
-    void canRequestApi_userAtZeroCalls_returnsTrue() {
-        UUID userId = UUID.randomUUID();
-        User user = createUserWithApiCalls(0, 100);
-        when(userRepository.findByUserId(userId)).thenReturn(Optional.of(user));
-
-        boolean result = controller.canRequestApi(userId);
-
-        assertTrue(result);
-        verify(fixedWindowRateLimiter).resetWindowIfExpired(user);
+        verify(rateLimiterService).isAllowed(user);
     }
 
     private User createUserWithApiCalls(int currentCalls, int limit) {
